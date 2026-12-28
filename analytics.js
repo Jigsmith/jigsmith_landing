@@ -7,9 +7,8 @@
   if (navigator.globalPrivacyControl || navigator.doNotTrack === "1") return;
 
   const counter = new URL(document.currentScript.dataset.goatcounter);
-  // GoatCounter groups visits by path. Keep the historical path on mirrors
-  // and give the canonical site its own path on the same dashboard.
-  const path = location.hostname === "jigsmith.io" ? "/jigsmith.io/" : "/exhibit_landing/";
+  // Keep mirror traffic separate from the homepage on the Jigsmith dashboard.
+  const path = location.hostname === "jigsmith.io" ? "/" : "/mirrors/";
   counter.searchParams.set("p", path);
   counter.searchParams.set("t", document.title);
   if (document.referrer) {

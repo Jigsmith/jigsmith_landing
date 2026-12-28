@@ -42,9 +42,9 @@ test('count one landing visit without query strings, cookies or a full referrer'
     const calls = visits(hostname, { prerendering: hostname === 'jigsmith.io' });
     assert.equal(calls.length, 1, hostname);
     const [{url, options}] = calls;
-    assert.equal(url.origin + url.pathname, 'https://dizzard.goatcounter.com/count');
+    assert.equal(url.origin + url.pathname, 'https://jigsmith.goatcounter.com/count');
     assert.deepEqual(Object.fromEntries(url.searchParams), {
-      p: hostname === 'jigsmith.io' ? '/jigsmith.io/' : '/exhibit_landing/',
+      p: hostname === 'jigsmith.io' ? '/' : '/mirrors/',
       t: 'Jigsmith', r: 'https://example.org',
     });
     assert.equal(options.credentials, 'omit');

@@ -26,9 +26,9 @@ nginx on port 8080. GitHub Pages uses `.nojekyll` and relative paths.
   from `60b0a0d`, with updated website analytics and hosting disclosures in
   the privacy policy. Both pages use `legal.css` and `fonts/fonts.css`.
 - `analytics.js` uses [GoatCounter’s pixel API](https://www.goatcounter.com/help/pixel)
-  on the public landing page only. The shared `dizzard.goatcounter.com` dashboard
-  records `jigsmith.io` as `/jigsmith.io/`. Mirrors and earlier visits remain
-  under `/exhibit_landing/`. Run `node --test scripts/analytics.test.mjs`
+  on the public landing page only. The dedicated `jigsmith.goatcounter.com` dashboard
+  records `jigsmith.io` as `/` and landing page mirrors as `/mirrors/`. Earlier
+  visits remain on the Dizzard dashboard. Run `node --test scripts/analytics.test.mjs`
   to check the routing and privacy controls. Only the referring origin
   is included. Preview hosts, frames, Global Privacy Control and Do Not Track
   skip the request. Keep the host list current if the site moves.
