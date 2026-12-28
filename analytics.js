@@ -2,14 +2,15 @@
 // scripts off the page with the mailing-list form.
 (() => {
   // tryexhibit.dizzard.net is the address from before the rename to Jigsmith.
-  const hosts = ["jigsmith.io", "dizzard.net", "tryexhibit.dizzard.net", "momja.github.io", "exhibit-launch-site.fly.dev"];
+  const hosts = ["jigsmith.io", "dizzard.net", "tryexhibit.dizzard.net", "momja.github.io", "jigsmith.github.io", "exhibit-launch-site.fly.dev"];
   if (!hosts.includes(location.hostname) || window.top !== window) return;
   if (navigator.globalPrivacyControl || navigator.doNotTrack === "1") return;
 
   const counter = new URL(document.currentScript.dataset.goatcounter);
-  // Group both deployments under one path on the shared Dizzard dashboard.
-  // The path predates the rename. Keeping it continues the same visit count.
-  counter.searchParams.set("p", "/exhibit_landing/");
+  // GoatCounter groups visits by path. Keep the historical path on mirrors
+  // and give the canonical site its own path on the same dashboard.
+  const path = location.hostname === "jigsmith.io" ? "/jigsmith.io/" : "/exhibit_landing/";
+  counter.searchParams.set("p", path);
   counter.searchParams.set("t", document.title);
   if (document.referrer) {
     const source = new URL(document.referrer);
