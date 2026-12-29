@@ -158,7 +158,7 @@ function showDemoPage(page) {
   $(".gallery-back").hidden = !inApp;
   $(".standalone").href = inApp ? page.URL : $(".gallery-back").href;
 }
-$(".actions .primary").onclick = event => {
+$(".actions [aria-haspopup]").onclick = event => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   const frame = document.createElement("iframe");

@@ -117,7 +117,6 @@ header nav { position: absolute; left: 50%; transform: translateX(-50%) }
 .primary { background: #1f2a1c; color: var(--light) }
 .dusk .primary { background: var(--light); color: #1f2a1c }
 .glass { background: var(--paper); color: var(--ink); border: 1px solid var(--line); box-shadow: none }
-.glass svg { transform: rotate(90deg) }
 .pill:hover { transform: translateY(-2px); background: white }
 .tools .pill:hover { background: var(--ink) }
 .primary:hover { background: #394a33 }
@@ -697,6 +696,7 @@ details p, .story details p, .faq details p { margin: -3px 0 24px; font-size: 16
 .join .pill { min-height: 47px; background: #1f2a1c; color: var(--light) }
 .join .pill:hover { background: #394a33 }
 .join button:disabled { opacity: .7; cursor: progress }
+.stay>p:first-of-type { margin-top: 0 }
 .stay .join-say { margin: 0 auto; max-width: 460px; font-size: 16px }
 .join-say:not(:empty) { padding-bottom: 16px }
 .stay small { font-size: 14px; font-weight: 500 }

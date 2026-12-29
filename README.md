@@ -46,6 +46,11 @@ the open chapter in place. Interacting with a sample stops its demonstration
 so it won't undo a choice or interrupt a timer. The tour pauses off screen
 and stays still when the visitor requests reduced motion.
 
+## The hosted beta
+
+The header, hero, FAQ and footer link to `https://app.jigsmith.io/`. New
+visitors get the sign-in page and signed-in visitors get their gallery.
+
 ## The demo
 
 **Try the demo** opens the signed-out gallery in a dialog. The link works as
