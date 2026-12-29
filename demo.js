@@ -121,14 +121,17 @@ function arrange() {
     }
   });
   if (calm.matches) {
-    for (const card of cards) {
-      card.side = 0;
-      card.landing = false;
-    }
+    cancelAnimationFrame(stackFrame);
+    stackFrame = 0;
     order.forEach((index, depth) => {
       const card = cards[index];
+      card.side = 0;
+      card.landing = false;
       card.slot.style.zIndex = 2 * (slots.length - depth);
-      card.now = { x: 0, y: depth * -24, turn: 0, size: 1 - depth * .05, lift: 0 };
+      card.aim = { x: 0, y: depth * -24, turn: 0, size: 1 - depth * .05, lift: 0 };
+      card.speed = { x: 0, y: 0, turn: 0, size: 0, lift: 0 };
+      if (drag?.card === card) return;
+      card.now = { ...card.aim };
       draw(card);
     });
     return;
@@ -155,7 +158,8 @@ function move(card, seconds) {
 function tick(time) {
   let left = Math.min(time - stackTime, 50) / 1000;
   stackTime = time;
-  let moving = false;
+  // The first frame can be stamped earlier than the call that requested it.
+  let moving = left <= 0;
   while (left > 0) {
     const step = Math.min(left, 1 / 120);
     left -= step;
@@ -197,6 +201,10 @@ function label() {
     else open.removeAttribute("aria-haspopup");
     dots[index].setAttribute("aria-pressed", front);
   });
+  // Focus stays with the front card when the focused one goes to the back.
+  if (document.activeElement?.matches(".slot .open")) {
+    slots[order[0]].querySelector(".open").focus({ preventScroll: true });
+  }
 }
 function bringForward(index, side = 1) {
   const depth = order.indexOf(index);
@@ -219,6 +227,7 @@ function sendBack(side = -1) {
   label();
   arrange();
 }
+calm.addEventListener("change", arrange);
 const next = () => sendBack();
 const previous = () => bringForward(order.at(-1), -1);
 label();
