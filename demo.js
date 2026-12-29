@@ -62,48 +62,261 @@ const hints = [
   "Tap a day to check off a habit.",
   "Save the HTML file to use this timer offline."
 ];
-let current = 2;
+// The stack, front card first.
+const order = [2, 3, 4, 0, 1];
 const dots = apps.map((app, index) => {
   const dot = document.createElement("button");
   dot.setAttribute("aria-label", "Show " + app.querySelector("h3").textContent);
-  dot.onclick = () => select(index);
+  dot.onclick = () => bringForward(index);
   $(".dots").append(dot);
-  slots[index].querySelector(".open").onclick = () => openApp(index);
+  // A card behind comes to the front first. The front card opens.
+  slots[index].querySelector(".open").onclick = () => index === order[0] ? openApp(index) : bringForward(index);
   return dot;
 });
-function select(index) {
-  current = (index + slots.length) % slots.length;
-  const middle = Math.floor(slots.length / 2);
-  slots.forEach((slot, i) => {
-    slot.dataset.place = (i - current + middle + slots.length) % slots.length - middle;
-    slot.querySelector(".open").tabIndex = i === current ? 0 : -1;
-    dots[i].setAttribute("aria-pressed", i === current);
+
+// Each card is a set of damped springs, so an interrupted move keeps its
+// momentum. Distances are in the card's own pixels, before --zoom.
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const fan = $(".fan");
+const springs = {
+  x: { stiffness: 250, damping: 25, rest: .1 },
+  y: { stiffness: 280, damping: 23, rest: .1 },
+  turn: { stiffness: 190, damping: 14, rest: .02 },
+  size: { stiffness: 280, damping: 26, rest: .001 },
+  lift: { stiffness: 230, damping: 26, rest: .005 }
+};
+const clearance = 266; // Far enough sideways to pass over or under the stack.
+const cards = slots.map((slot, i) => ({
+  slot,
+  // Hand-stacked cards never line up perfectly.
+  lean: [-.7, .6, -.5, .8, -.6][i],
+  nudge: [1.5, -2, 1, -1.5, 2][i],
+  now: { x: 0, y: 0, turn: 0, size: 1, lift: 0 },
+  speed: { x: 0, y: 0, turn: 0, size: 0, lift: 0 },
+  aim: {},
+  side: 0,          // Direction while sliding clear of the stack, or 0.
+  landing: false
+}));
+let hovered = -1;
+let pressed = false;
+let drag = null;
+let stackFrame = 0;
+let stackTime;
+
+function arrange() {
+  order.forEach((index, depth) => {
+    const card = cards[index];
+    const raised = index === hovered;
+    card.aim = {
+      x: depth ? card.nudge : 0,
+      y: depth * -24 - (raised ? (depth ? 7 : 3) : 0),
+      turn: depth ? card.lean : 0,
+      size: 1 - depth * .05 - (!depth && pressed ? .015 : 0),
+      lift: raised && !pressed ? .35 : 0
+    };
+    if (card.side) {
+      Object.assign(card.aim, { x: card.side * (clearance + 45), y: card.now.y - 4, turn: card.side * 7, lift: 1 });
+    } else {
+      card.slot.style.zIndex = 2 * (slots.length - depth);
+    }
+  });
+  if (calm.matches) {
+    for (const card of cards) {
+      card.side = 0;
+      card.landing = false;
+    }
+    order.forEach((index, depth) => {
+      const card = cards[index];
+      card.slot.style.zIndex = 2 * (slots.length - depth);
+      card.now = { x: 0, y: depth * -24, turn: 0, size: 1 - depth * .05, lift: 0 };
+      draw(card);
+    });
+    return;
+  }
+  if (!stackFrame) {
+    stackTime = performance.now();
+    stackFrame = requestAnimationFrame(tick);
+  }
+}
+function draw({ slot, now }) {
+  slot.style.transform = `translate(${now.x}px, ${now.y}px) rotate(${now.turn}deg) scale(${now.size})`;
+  slot.style.setProperty("--height", Math.max(0, now.lift).toFixed(3));
+}
+function move(card, seconds) {
+  let moving = false;
+  for (const [key, spring] of Object.entries(springs)) {
+    const gap = card.aim[key] - card.now[key];
+    card.speed[key] += (gap * spring.stiffness - card.speed[key] * spring.damping) * seconds;
+    card.now[key] += card.speed[key] * seconds;
+    if (Math.abs(gap) > spring.rest || Math.abs(card.speed[key]) > spring.rest * 10) moving = true;
+  }
+  return moving;
+}
+function tick(time) {
+  let left = Math.min(time - stackTime, 50) / 1000;
+  stackTime = time;
+  let moving = false;
+  while (left > 0) {
+    const step = Math.min(left, 1 / 120);
+    left -= step;
+    moving = false;
+    for (const card of cards) {
+      if (drag?.card === card) continue;
+      if (move(card, step)) moving = true;
+      // Once clear, change places in the stack and slide back in.
+      if (card.side && card.now.x * card.side > clearance) {
+        card.side = 0;
+        card.landing = order[0] === cards.indexOf(card);
+        arrange();
+      }
+      // The cards underneath give a little when one lands on them.
+      if (card.landing && Math.abs(card.now.x) < 24) {
+        card.landing = false;
+        order.slice(1).forEach((index, i) => { cards[index].speed.y += 130 - i * 25; });
+      }
+    }
+  }
+  for (const card of cards) {
+    if (!moving && drag?.card !== card) {
+      Object.assign(card.now, card.aim);
+      for (const key in card.speed) card.speed[key] = 0;
+    }
+    draw(card);
+  }
+  stackFrame = moving ? requestAnimationFrame(tick) : 0;
+}
+
+function label() {
+  order.forEach((index, depth) => {
+    const open = slots[index].querySelector(".open");
+    const front = depth === 0;
+    slots[index].dataset.place = depth;
+    open.tabIndex = front ? 0 : -1;
+    open.setAttribute("aria-label", (front ? "Open " : "Show ") + apps[index].querySelector("h3").textContent.trim());
+    if (front) open.setAttribute("aria-haspopup", "dialog");
+    else open.removeAttribute("aria-haspopup");
+    dots[index].setAttribute("aria-pressed", front);
   });
 }
-select(current);
-$(".controls > button:first-child").onclick = () => select(current - 1);
-$(".controls > button:last-child").onclick = () => select(current + 1);
+function bringForward(index, side = 1) {
+  const depth = order.indexOf(index);
+  if (!depth || drag?.card) return;
+  order.splice(depth, 1);
+  order.unshift(index);
+  cards[index].side = side;
+  // Stay between the same neighbors until the card is clear.
+  cards[index].slot.style.zIndex = 2 * (slots.length - depth) - 1;
+  label();
+  arrange();
+}
+function sendBack(side = -1) {
+  if (drag?.card) return;
+  const index = order.shift();
+  order.push(index);
+  cards[index].side = side;
+  cards[index].landing = false;
+  cards[index].slot.style.zIndex = 2 * slots.length + 1;
+  label();
+  arrange();
+}
+const next = () => sendBack();
+const previous = () => bringForward(order.at(-1), -1);
+label();
+arrange();
+$(".controls > button:first-child").onclick = previous;
+$(".controls > button:last-child").onclick = next;
 $(".gallery").onkeydown = event => {
   if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
-  select(current + (event.key === "ArrowLeft" ? -1 : 1));
-  slots[current].querySelector(".open").focus({preventScroll: true});
+  if (event.key === "ArrowLeft") previous();
+  else next();
+  slots[order[0]].querySelector(".open").focus({ preventScroll: true });
 };
-let startX;
-const fan = $(".fan");
-fan.addEventListener("touchstart", event => {
-  startX = event.touches.length === 1 ? event.touches[0].clientX : null;
-}, { passive: true });
-fan.addEventListener("touchend", event => {
-  if (startX === null) return;
-  const dx = event.changedTouches[0].clientX - startX;
-  if (Math.abs(dx) > 42) select(current + Math.sign(-dx));
-}, { passive: true });
 
-// Tilt just the printed surface so the hit area stays still.
-if (matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) {
+// Pick up the front card and throw it to either side, or let it fall back.
+let justDragged = false;
+fan.addEventListener("pointerdown", event => {
+  const index = slots.indexOf(event.target.closest(".slot"));
+  justDragged = false;
+  if (index !== order[0] || event.button || !event.isPrimary || cards[index].side) return;
+  const card = cards[index];
+  const rect = card.slot.getBoundingClientRect();
+  drag = {
+    card: null, held: card, id: event.pointerId,
+    startX: event.clientX, startY: event.clientY, lastX: event.clientX, lastY: event.clientY, time: event.timeStamp,
+    zoom: parseFloat(getComputedStyle(card.slot).getPropertyValue("--zoom")) || 1,
+    // A card held by its lower half swings the other way.
+    grip: event.clientY < rect.top + rect.height / 2 ? 1 : -1
+  };
+  pressed = true;
+  arrange();
+});
+fan.addEventListener("pointermove", event => {
+  if (drag?.id !== event.pointerId) return;
+  const dx = event.clientX - drag.startX;
+  const dy = event.clientY - drag.startY;
+  if (!drag.card) {
+    if (Math.hypot(dx, dy) < 6) return;
+    drag.card = drag.held;
+    drag.from = { x: drag.held.now.x, y: drag.held.now.y };
+    drag.held.slot.setPointerCapture(event.pointerId);
+    fan.classList.add("dragging");
+    justDragged = true;
+  }
+  const { now, speed } = drag.card;
+  const seconds = Math.max(event.timeStamp - drag.time, 1) / 1000;
+  const blend = Math.min(1, seconds * 30);
+  speed.x += ((event.clientX - drag.lastX) / drag.zoom / seconds - speed.x) * blend;
+  speed.y += ((event.clientY - drag.lastY) / drag.zoom / seconds - speed.y) * blend;
+  now.x = drag.from.x + dx / drag.zoom;
+  // The card resists being pulled away from the stack vertically.
+  now.y = drag.from.y + 60 * Math.tanh(dy / drag.zoom / 90);
+  now.turn = drag.grip * 10 * Math.tanh(now.x / 190);
+  now.size = 1.02;
+  now.lift = 1;
+  Object.assign(drag, { lastX: event.clientX, lastY: event.clientY, time: event.timeStamp });
+  draw(drag.card);
+});
+function release(event) {
+  if (drag?.id !== event.pointerId) return;
+  const { card, time } = drag;
+  drag = null;
+  pressed = false;
+  fan.classList.remove("dragging");
+  // The click from this drag arrives first, if there is one.
+  setTimeout(() => { justDragged = false; });
+  if (card) {
+    // Holding still before letting go cancels the throw.
+    if (event.timeStamp - time > 80) card.speed.x = card.speed.y = 0;
+    const reach = card.now.x + card.speed.x * .18;
+    if (event.type === "pointerup" && Math.abs(reach) > 95) {
+      sendBack(Math.sign(reach));
+      return;
+    }
+  }
+  arrange();
+}
+// Before the drag starts, the pointer can come up outside the card.
+addEventListener("pointerup", release);
+addEventListener("pointercancel", release);
+fan.addEventListener("click", event => {
+  if (!justDragged) return;
+  justDragged = false;
+  event.preventDefault();
+  event.stopPropagation();
+}, true);
+
+if (matchMedia("(hover: hover)").matches) {
+  slots.forEach((slot, index) => {
+    slot.addEventListener("pointerenter", () => { hovered = index; arrange(); });
+    slot.addEventListener("pointerleave", () => {
+      if (hovered === index) hovered = -1;
+      arrange();
+    });
+  });
+  // Tilt just the printed surface so the hit area stays still.
   fan.addEventListener("pointermove", event => {
     const slot = event.target.closest(".slot");
-    if (!slot) return;
+    if (!slot || calm.matches) return;
     const rect = slot.getBoundingClientRect();
     slot.style.setProperty("--pitch", (0.5 - (event.clientY - rect.top) / rect.height) * 10 + "deg");
     slot.style.setProperty("--yaw", ((event.clientX - rect.left) / rect.width - 0.5) * 12 + "deg");

@@ -9,8 +9,9 @@ nginx on port 8080. GitHub Pages uses `.nojekyll` and relative paths.
 - `index.html` contains the copy, navigation, sample apps and SVG sprite.
 - `styles.css` styles the page, the animated fan, the phone layouts and the
   dusk theme. Motion follows the visitor’s reduced-motion preference.
-- The fan cards are 272 × 132 CSS pixels, the glance size in Jigsmith's
-  `docs/widgets.md`. The `.slot` rules in `styles.css` lay out each glance.
+- The hero cards form a stack. Each is laid out at 272 × 132 CSS pixels, the
+  glance size in Jigsmith's `docs/widgets.md`, then enlarged by `--zoom`. The `.slot` rules in `styles.css` lay out each glance.
+  `demo.js` moves the stack with springs. The front card can be thrown aside.
   Opening a card moves the same markup into the dialog as a square app.
   The focus timer opens `focus.html` in an iframe instead.
 - `demo.js` runs the samples, gallery controls, dialogs, feature walkthrough
