@@ -9,6 +9,9 @@ nginx on port 8080. GitHub Pages uses `.nojekyll` and relative paths.
 - `index.html` contains the copy, navigation, sample apps and SVG sprite.
 - `styles.css` styles the page, the animated fan, the phone layouts and the
   dusk theme. Motion follows the visitor’s reduced-motion preference.
+- The fan cards are 272 × 132 CSS pixels, the glance size in Jigsmith's
+  `docs/widgets.md`. The `.slot` rules in `styles.css` lay out each glance.
+  Opening a card moves the same markup into the dialog as a square app.
 - `demo.js` runs the samples, gallery controls, dialogs, feature walkthrough
   and email form. It posts an address to the existing list Worker only on
   submission. The user confirms by email. Keep the nginx confirmation and
