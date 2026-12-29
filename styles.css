@@ -146,7 +146,7 @@ h1 { font-size: clamp(54px, 5.65vw, 106px); letter-spacing: -.043em; word-spacin
   animation: unfold .9s cubic-bezier(.2,.75,.17,1) backwards, refan 8s ease-in-out infinite;
 }
 @keyframes unfold {
-  from { transform: translateY(16%) rotate(0) scale(.88); opacity: 0 }
+  from { transform: translateY(16%) rotate(0); opacity: 0 }
   25% { opacity: 1 }
 }
 /* Gather the fan slightly on repeat, keeping every app in view. */
@@ -171,7 +171,7 @@ h1 { font-size: clamp(54px, 5.65vw, 106px); letter-spacing: -.043em; word-spacin
 [data-place="0"] .open svg, .open:hover svg, .open:focus-visible svg { opacity: 1 }
 @media (hover: hover) and (min-width: 801px) {
   .fan:has(.slot:hover) .slot { animation-play-state: running, paused }
-  .slot:hover { z-index: 4; transform: translate(var(--x), calc(var(--y) - 6%)) rotate(0deg) scale(1.02) }
+  .slot:hover { z-index: 4; transform: translate(var(--x), calc(var(--y) - 6%)) rotate(0deg) }
 }
 .slot:focus-within { z-index: 4 }
 .controls {

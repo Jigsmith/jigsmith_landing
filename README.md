@@ -12,6 +12,7 @@ nginx on port 8080. GitHub Pages uses `.nojekyll` and relative paths.
 - The fan cards are 272 × 132 CSS pixels, the glance size in Jigsmith's
   `docs/widgets.md`. The `.slot` rules in `styles.css` lay out each glance.
   Opening a card moves the same markup into the dialog as a square app.
+  The focus timer opens `focus.html` in an iframe instead.
 - `demo.js` runs the samples, gallery controls, dialogs, feature walkthrough
   and email form. It posts an address to the existing list Worker only on
   submission. The user confirms by email. Keep the nginx confirmation and
