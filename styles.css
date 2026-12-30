@@ -117,7 +117,6 @@ header nav { position: absolute; left: 50%; transform: translateX(-50%) }
 .primary { background: #1f2a1c; color: var(--light) }
 .dusk .primary { background: var(--light); color: #1f2a1c }
 .glass { background: var(--paper); color: var(--ink); border: 1px solid var(--line); box-shadow: none }
-.glass svg { transform: rotate(90deg) }
 .pill:hover { transform: translateY(-2px); background: white }
 .tools .pill:hover { background: var(--ink) }
 .primary:hover { background: #394a33 }
@@ -128,11 +127,16 @@ h1 { font-size: clamp(54px, 5.65vw, 106px); letter-spacing: -.043em; word-spacin
 .intro p, .stay>p { font-size: clamp(18px, 1.52vw, 23px); font-weight: 500; line-height: 1.45; letter-spacing: -.02em; margin-top: 22px }
 .actions { gap: 13px; margin-top: 30px; text-shadow: none }
 
-/* The fan uses a single width for all five apps. The sheets and their
-   typography scale together, including when lifted out into the dialog. */
-.gallery { --card: clamp(240px, 21vw, 360px); margin: clamp(40px, 6svh, 110px) 0 26px }
+/* A stack of cards laid out as Jigsmith glances, 272 by 132 CSS pixels, then
+   enlarged to suit the screen. The titles of the cards behind show above the
+   front one. Opening it shows the square app. */
+.gallery {
+  --card: 272px; --zoom: 1.4;
+  --spring: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.163, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1);
+  margin: clamp(28px, 5svh, 90px) 0 26px;
+}
 .fan {
-  position: relative; height: calc(var(--card) * 1.16);
+  position: relative; height: calc(228px * var(--zoom));
   touch-action: pan-y pinch-zoom; user-select: none;
 }
 .slot, .sample, .mini {
@@ -140,40 +144,34 @@ h1 { font-size: clamp(54px, 5.65vw, 106px); letter-spacing: -.043em; word-spacin
   width: var(--card); aspect-ratio: 1 / 1; border-radius: calc(var(--card) * .068);
 }
 .slot {
-  position: absolute; left: 50%; margin-left: calc(var(--card) / -2);
-  transform: translate(var(--x), var(--y)) rotate(var(--angle)) scale(var(--size));
-  transition: transform .6s cubic-bezier(.22,.9,.22,1.05);
-  animation: unfold .9s cubic-bezier(.2,.75,.17,1) backwards, refan 8s ease-in-out infinite;
+  zoom: var(--zoom); height: 132px; aspect-ratio: auto; border-radius: 10px;
+  position: absolute; left: 50%; bottom: 0; margin-left: calc(var(--card) / -2);
+  transform: translateY(calc(var(--depth) * -24px)) scale(calc(1 - var(--depth) * .05));
+  transform-origin: top;
+  /* demo.js moves the cards after they are dealt, back to front. */
+  animation: deal .75s var(--spring) calc(var(--turn) * 85ms) backwards;
 }
-@keyframes unfold {
-  from { transform: translateY(16%) rotate(0) scale(.88); opacity: 0 }
+.slot:nth-child(1) { --turn: 1; --toss: 9deg }
+.slot:nth-child(2) { --turn: 0; --toss: -8deg }
+.slot:nth-child(3) { --turn: 4; --toss: -6deg }
+.slot:nth-child(4) { --turn: 3; --toss: 8deg }
+.slot:nth-child(5) { --turn: 2; --toss: -10deg }
+@keyframes deal {
+  from { translate: 0 90px; rotate: var(--toss); opacity: 0 }
   25% { opacity: 1 }
 }
-/* Gather the fan slightly on repeat, keeping every app in view. */
-@keyframes refan {
-  0%, 78%, 100% { translate: 0 0 }
-  86% { translate: calc(var(--x) * -.08) 2.5% }
-  95% { translate: calc(var(--x) * .012) -1% }
-}
-.gallery:has(:focus-visible) .slot, .gallery:active .slot, body:has(dialog[open]) .slot {
-  animation-play-state: running, paused;
-}
-[data-place="0"] { --x: 0%; --y: 0%; --angle: 0deg; --size: 1; z-index: 3 }
-[data-place="-1"], [data-place="1"] { --x: -91%; --y: 5%; --angle: -8deg; --size: .92; z-index: 2 }
-[data-place="1"] { --x: 91%; --angle: 8deg }
-[data-place="-2"], [data-place="2"] { --x: -172%; --y: 15%; --angle: -16deg; --size: .82; z-index: 1 }
-[data-place="2"] { --x: 172%; --angle: 16deg }
+.dragging, .dragging .open { cursor: grabbing }
+[data-place="0"] { --depth: 0; z-index: 5 }
+[data-place="1"] { --depth: 1; z-index: 4 }
+[data-place="2"] { --depth: 2; z-index: 3 }
+[data-place="3"] { --depth: 3; z-index: 2 }
+[data-place="4"] { --depth: 4; z-index: 1 }
 .open {
   position: absolute; inset: 0; width: 100%; border-radius: inherit;
   display: flex; justify-content: flex-end; align-items: flex-start; padding: 5cqw;
 }
 .open svg { background: #fffbedeb; color: #20291d; padding: 2cqw; width: 11cqw; height: 11cqw; border-radius: 50%; box-shadow: 0 2px 6px #15151524; opacity: 0; transition: opacity .2s }
-[data-place="0"] .open svg, .open:hover svg, .open:focus-visible svg { opacity: 1 }
-@media (hover: hover) and (min-width: 801px) {
-  .fan:has(.slot:hover) .slot { animation-play-state: running, paused }
-  .slot:hover { z-index: 4; transform: translate(var(--x), calc(var(--y) - 6%)) rotate(0deg) scale(1.02) }
-}
-.slot:focus-within { z-index: 4 }
+[data-place="0"] .open svg { opacity: 1 }
 .controls {
   position: relative; width: fit-content; margin: 24px auto 0; z-index: 5;
   background: var(--paper); border-radius: 30px; box-shadow: 0 2px 12px #1f2a1c30;
@@ -298,6 +296,44 @@ h1 { font-size: clamp(54px, 5.65vw, 106px); letter-spacing: -.043em; word-spacin
   border-radius: 20cqw; background: #782e20; color: #fff1cc; min-width: 47cqw;
   margin-top: 1.5cqw; padding: 3cqw; font-weight: 600; box-shadow: 0 .85cqw #53211b;
 }
+/* Glances show a few facts and leave the controls to the open app. */
+.slot .app {
+  padding: 14px 16px; font-size: 12px;
+  /* A lit top edge, a contact shadow and one that spreads as the card rises. */
+  box-shadow: inset 0 1px #ffffff80, inset 0 -1px #0000001a, 0 1px 2px #14231040,
+    0 calc(4px + var(--height, 0) * 20px) calc(10px + var(--height, 0) * 26px) calc(var(--height, 0) * -4px) #12230b52;
+}
+.slot .app h3 { font-size: 17px; padding: 0; margin: 0; transition: transform .3s cubic-bezier(.3,.7,.3,1) }
+.slot:not([data-place="0"]) .app h3 { transform: translateY(-9px) }
+.slot .open { padding: 8px }
+/* A raised card keeps the pointer that raised it. */
+.slot .open:hover::after { content: ""; position: absolute; inset: 0 0 -10px }
+.slot .open svg { width: 26px; height: 26px; padding: 5px }
+.slot .trail { padding: 14px 14px 0 110px; position: relative }
+.slot .trail img { position: absolute; inset: 0 auto 0 0; width: 96px; height: 100% }
+.slot .route { margin: 3px 0 0; padding: 0; border: 0; font-size: 12px }
+.slot .route span, .slot .stats span:last-child { display: none }
+.slot .stats { margin: 7px 0 0; font-size: 11px; justify-content: flex-start; gap: 22px }
+.slot .stats b { font-size: 15px; margin: 0 }
+.slot .profile { position: absolute; inset: auto 0 0 96px; height: 28px; margin: 0 }
+.slot .library button { display: inline-flex; vertical-align: top; width: 31.5%; height: auto; gap: 8px; margin-top: 12px; border: 0; align-items: flex-end }
+.slot .library button span { display: none }
+.slot .library button svg { width: 18px; height: 18px; padding: 3px; margin: 0 }
+.slot .library i { width: 46px; height: 65px; font-size: 8px; padding: 7px 0 0 2px }
+.slot .library button:nth-of-type(2) i { font-size: 12px; padding-top: 4px }
+.slot .library button:last-of-type i { font-size: 6.7px; padding-top: 50px }
+.slot .player b { position: absolute; left: 16px; bottom: 42px; font-size: 13px }
+.slot .turntable { position: absolute; right: 54px; top: 16px; width: 100px; height: 100px; margin: 0 }
+.slot .arm { left: 70px; width: 65px; height: 94px; transform-origin: 43px 12px }
+.slot .wave { position: absolute; left: 16px; bottom: 16px; width: 100px; height: 18px; gap: 1px; margin: 0 }
+.slot .play, .slot .focus button { display: none }
+.slot .week { margin-top: 9px; display: grid; grid-template-columns: 1fr auto; row-gap: 6px; align-items: center }
+.slot .week b { font-size: 12px }
+.slot .week small { display: none }
+.slot .days { margin: 0; gap: 5px }
+.slot .days button { width: 20px; height: 20px; font-size: 10px }
+.slot .focus { display: flex; align-items: flex-start; justify-content: space-between }
+.slot .clock { width: 98px; height: 98px; margin: 0; font-size: 25px }
 dialog {
   --card: min(100vw - 72px, 360px, max(220px, 58svh)); max-width: calc(100vw - 24px); border: none; border-radius: 28px;
   background: var(--paper); color: var(--ink); padding: 12px 24px 24px;
@@ -697,6 +733,7 @@ details p, .story details p, .faq details p { margin: -3px 0 24px; font-size: 16
 .join .pill { min-height: 47px; background: #1f2a1c; color: var(--light) }
 .join .pill:hover { background: #394a33 }
 .join button:disabled { opacity: .7; cursor: progress }
+.stay>p:first-of-type { margin-top: 0 }
 .stay .join-say { margin: 0 auto; max-width: 460px; font-size: 16px }
 .join-say:not(:empty) { padding-bottom: 16px }
 .stay small { font-size: 14px; font-weight: 500 }
@@ -713,10 +750,9 @@ dialog a.text-link { display: flex; width: fit-content; margin: 20px auto -8px }
 dialog[open] { animation: lift .32s cubic-bezier(.16,.78,.25,1) }
 @keyframes lift { from { transform: translateY(18px) scale(.96); opacity: 0 } }
 @media (min-width: 801px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .slot .app { transition: transform .25s ease-out, box-shadow .3s }
-  .slot:hover .app {
+  .slot .app { transition: transform .25s ease-out }
+  .fan:not(.dragging) .slot[data-place="0"]:hover .app {
     transform: perspective(850px) rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg));
-    box-shadow: 0 28px 45px -12px #12230b80, 0 5px 10px #14231029, inset 0 1px 1px #ffffff73;
   }
 }
 #demo { padding: 0; width: min(1100px, 94vw); height: min(760px, 90svh); border-radius: 22px }
@@ -737,11 +773,7 @@ dialog[open] { animation: lift .32s cubic-bezier(.16,.78,.25,1) }
 }
 
 /* Tablet and phone layouts */
-@media (min-width: 1000px) {
-  .gallery { --card: min(20.5vw, max(232px, 32svh), 370px) }
-}
 @media (max-width: 999px) {
-  .gallery { --card: clamp(238px, 29vw, 300px) }
   .story, .faq { gap: 5% }
   .wrap { width: 90% }
   .stage { height: 520px; --card: 75% }
@@ -786,11 +818,8 @@ dialog[open] { animation: lift .32s cubic-bezier(.16,.78,.25,1) }
   .intro br { display: none }
   .actions { gap: 10px; margin-top: 24px }
   .pill { min-height: 48px; padding-inline: 16px; font-size: 14px; gap: 8px }
-  .gallery { --card: clamp(208px, min(62vw, 31svh), 280px); margin: clamp(36px, 6svh, 74px) 0 24px }
-  .fan { height: calc(var(--card) * 1.05) }
+  .gallery { margin: clamp(36px, 6svh, 74px) 0 24px }
   .controls { margin-top: 20px }
-  .slot[data-place="-1"] { --x: -84% }
-  .slot[data-place="1"] { --x: 84% }
   .stage { height: 435px; border-radius: 25px }
   .bubble { font-size: 14px; margin-left: 8% }
   .sheet { width: 90% }
@@ -841,14 +870,17 @@ dialog[open] { animation: lift .32s cubic-bezier(.16,.78,.25,1) }
   h1 { font-size: min(9.6vw, 92px) }
   h1 span { display: block }
   .intro p { font-size: clamp(19px, 2.6vw, 24px) }
-  .gallery { --card: min(36vw, 330px) }
 }
 @media (max-height: 620px) and (max-width: 370px) {
   h1 { font-size: 11.3vw }
-  .gallery { --card: 54vw; margin-block: 24px 14px }
+  .gallery { margin-block: 24px 14px }
   .intro { padding-top: 10px }
   header { padding-block: 10px }
 }
+@media (min-width: 651px) and (min-height: 900px) { .gallery { --zoom: 1.75 } }
+@media (min-width: 801px) and (max-height: 780px) { .gallery { --zoom: 1.25 } }
+@media (max-width: 650px) { .gallery { --zoom: 1.2 } }
+@media (max-width: 380px) { .gallery { --zoom: 1.1 } }
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto }
   *, *::before, *::after { animation: none !important; transition: none !important }

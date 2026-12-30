@@ -37,10 +37,10 @@
 </script>
 <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=91c37dd6">
+<link rel="stylesheet" href="styles.css?v=d9a2336d">
 <script async src="analytics.js?v=1916a887" data-goatcounter="https://jigsmith.goatcounter.com/count"></script>
 <script defer src="art/risograph.js?v=d73330bb"></script>
-<script defer src="demo.js?v=04df5c0f"></script>
+<script defer src="demo.js?v=78de20fc"></script>
 <noscript><style>
   .tools button, .tools .menu, .gallery, .stage, .join, .forecast { display: none }
   header nav { display: flex; position: static; transform: none; background: none; color: inherit; width: auto; box-shadow: none; border: none; padding: 0 }
@@ -116,7 +116,7 @@
     <a href="#top" class="brand" aria-label="Jigsmith"><svg aria-hidden="true"><use href="#logo"/></svg></a>
     <div class="tools">
       <button class="theme" aria-label="Switch to dusk"><svg aria-hidden="true"><use href="#moon"/></svg><svg aria-hidden="true"><use href="#sun"/></svg></button>
-      <a class="pill" href="#stay">Get updates</a>
+      <a class="pill" href="https://app.jigsmith.io/">Open beta</a>
       <button class="menu" type="button" aria-controls="links" aria-expanded="false" aria-label="Menu"><svg aria-hidden="true"><use href="#menu"/></svg><svg aria-hidden="true"><use href="#ph-x"/></svg></button>
     </div>
     <nav id="links" aria-label="Main">
@@ -129,15 +129,15 @@
     <h1 id="intro">A home for <span>personal software.</span></h1>
     <p>Build small apps with AI or bring your own HTML.<br> Keep them in a gallery you can host yourself.</p>
     <div class="actions">
-      <a class="pill primary" href="demo/?v=16b9b671" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#grid"/></svg> Try the demo</a>
-      <a class="pill glass" href="#features"><svg aria-hidden="true"><use href="#arrow"/></svg> How it works</a>
+      <a class="pill primary" href="https://app.jigsmith.io/"><svg aria-hidden="true"><use href="#arrow"/></svg> Join the beta</a>
+      <a class="pill glass" href="demo/?v=16b9b671" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#grid"/></svg> Try the demo</a>
     </div>
   </div>
 
   <div class="gallery" role="group" aria-labelledby="samples">
     <h2 id="samples" class="visually-hidden">Try a sample app</h2>
     <div class="fan" data-nosnippet>
-      <div class="slot" data-place="-2">
+      <div class="slot" data-place="3">
         <article class="app player" inert>
           <h3><svg aria-hidden="true"><use href="#music"/></svg> Daylight FM</h3>
           <div class="turntable" aria-hidden="true">
@@ -163,7 +163,7 @@
         </article>
         <button class="open" aria-haspopup="dialog" aria-label="Open Daylight FM"><svg aria-hidden="true"><use href="#ph-arrows-out"/></svg></button>
       </div>
-      <div class="slot" data-place="-1">
+      <div class="slot" data-place="4">
         <article class="app library" inert>
           <h3><svg aria-hidden="true"><use href="#book"/></svg> Reading list</h3>
           <button><i aria-hidden="true">The Waves</i><span>The Waves<small>Virginia Woolf</small></span><svg aria-hidden="true"><use href="#ph-check"/></svg></button>
@@ -431,7 +431,7 @@
   <div>
     <details>
       <summary>Can I use Jigsmith today? <svg aria-hidden="true"><use href="#ph-plus"/></svg></summary>
-      <p>You can host your own gallery today or try the <a href="demo/?v=16b9b671">interactive demo</a> without an account. Add a book, split a bill or log a run. The demo resets each app when you reopen it. <a href="#stay">Get updates</a> when the hosted version opens.</p>
+      <p>Yes. <a href="https://app.jigsmith.io/">Join the hosted beta</a>, host your own gallery or try the <a href="demo/?v=16b9b671">interactive demo</a> without an account. Add a book, split a bill or log a run. The demo resets each app when you reopen it.</p>
     </details>
     <details>
       <summary>Can I self-host Jigsmith? <svg aria-hidden="true"><use href="#ph-plus"/></svg></summary>
@@ -457,21 +457,21 @@
 </section>
 <section id="stay" class="stay">
   <canvas class="risograph" aria-hidden="true"></canvas>
-  <h2>Be first in line.</h2>
-  <p>Get an email when the hosted version of Jigsmith opens.</p>
+  <p>Get Jigsmith news and release updates by email.</p>
   <form class="join">
     <input type="email" autocomplete="email" placeholder="Your email address" aria-label="Your email address" required>
     <button class="pill primary" disabled>Get updates</button>
   </form>
   <noscript>Enable JavaScript to join the list.</noscript>
   <p class="join-say" role="status"></p>
-  <small>Only Jigsmith news. <a href="privacy.html">Privacy policy</a></small>
+  <small><a href="privacy.html">Privacy policy</a></small>
 </section>
 </main>
 <footer class="wrap">
   <a class="brand" href="#top" aria-label="Jigsmith"><svg aria-hidden="true"><use href="#logo"/></svg></a>
   <nav aria-label="Footer">
     <span>
+      <a href="https://app.jigsmith.io/">Beta</a>
       <a href="demo/?v=16b9b671">Demo</a>
       <a href="https://github.com/momja/Jigsmith">GitHub</a>
       <a href="https://github.com/momja/Jigsmith/blob/main/docs/deployment.md">Self-host</a>

@@ -7,8 +7,14 @@ nginx on port 8080. GitHub Pages uses `.nojekyll` and relative paths.
 ## The landing page
 
 - `index.html` contains the copy, navigation, sample apps and SVG sprite.
-- `styles.css` styles the page, the animated fan, the phone layouts and the
+- `styles.css` styles the page, the card stack, the phone layouts and the
   dusk theme. Motion follows the visitor’s reduced-motion preference.
+- The hero cards form a stack. Each is laid out at 272 × 132 CSS pixels, the
+  glance size in Jigsmith's `docs/widgets.md`, then enlarged by
+  `--zoom`. The `.slot` rules in `styles.css` lay out each glance.
+  `demo.js` moves the stack with springs. The front card can be thrown aside.
+  Opening a card moves the same markup into the dialog as a square app.
+  The focus timer opens `focus.html` in an iframe instead.
 - `demo.js` runs the samples, gallery controls, dialogs, feature walkthrough
   and email form. It posts an address to the existing list Worker only on
   submission. The user confirms by email. Keep the nginx confirmation and
@@ -45,6 +51,11 @@ keeps it open and repeats its demonstration after a short rest. Phones repeat
 the open chapter in place. Interacting with a sample stops its demonstration
 so it won't undo a choice or interrupt a timer. The tour pauses off screen
 and stays still when the visitor requests reduced motion.
+
+## The hosted beta
+
+The header, hero, FAQ and footer link to `https://app.jigsmith.io/`. New
+visitors get the sign-in page and signed-in visitors get their gallery.
 
 ## The demo
 
