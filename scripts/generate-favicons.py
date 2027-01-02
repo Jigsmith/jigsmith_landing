@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Regenerate the raster favicons for search engines.
 
-Search engines don't support SVG favicons. Their results can be light or dark
+Google Search doesn't support SVG favicons. Its results can be light or dark
 and crop favicons to a circle, so the raster icons use the untagged Jigsmith
 artifact icon: the mark on an ink frame, with the top-right block always cream
 (the 16 px grid in Jigsmith's internal/artifacticon). The frame keeps the four
