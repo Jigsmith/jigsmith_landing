@@ -196,6 +196,12 @@ and footer of `index.html` draw the lockup inline with its ink parts in
 theme. The legal pages and the demo switch between `jigsmith-logo.svg` and
 `jigsmith-logo-dark.svg` under `prefers-color-scheme`. Keep the lockup at least
 120 px wide and don't retype the name. `jigsmith-favicon.svg` is the favicon.
+Search engines don't support SVG favicons. `scripts/generate-favicons.py`
+renders the 16 px untagged artifact icon (the mark on an ink frame, with its
+cream top-right block) into `favicon.ico` and the
+`art/jigsmith-favicon-{32,48,96,144}.png` files, so the icon survives light
+or dark results and Google's circular crop. Run it after changing that grid,
+or with `--check` to confirm the committed rasters are current.
 
 Artifacts use the artifact icon instead: the mark on an ink frame, colored by
 the artifact's first three tags. The samples have no tags, so they use the
