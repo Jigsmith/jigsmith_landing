@@ -1,8 +1,8 @@
 FROM nginx:alpine
-COPY index.html focus.html privacy.html terms.html legal.css og-image.png styles.css demo.js analytics.js /usr/share/nginx/html/
+COPY index.html focus.html privacy.html terms.html legal.css og-image.png styles.css demo.js analytics.js favicon.ico /usr/share/nginx/html/
 COPY robots.txt sitemap.xml /usr/share/nginx/html/
 COPY fonts /usr/share/nginx/html/fonts
-COPY art/*.svg art/risograph.js /usr/share/nginx/html/art/
+COPY art/*.svg art/*.png art/risograph.js /usr/share/nginx/html/art/
 # The linked demo: static files generated from the Jigsmith repo (see README.md).
 COPY demo /usr/share/nginx/html/demo
 # The nginx image fills in OLD_DOMAIN_REDIRECT at startup and leaves nginx's own
